@@ -1,0 +1,10 @@
+{
+  "dataset": "NYC Yellow Taxi — January 2023",
+  "rows_raw": null,
+  "rows_clean": null,
+  "retention_rate": null,
+  "pipeline_stages": ["Bronze (raw)", "Silver (clean)", "Gold (aggregated)"],
+  "delta_features_used": ["ACID transactions", "time travel", "schema enforcement", "OPTIMIZE"],
+  "platform": "Databricks Community Edition",
+  "key_findings": ["Run the Databricks pipeline notebooks to populate results."]
+}
