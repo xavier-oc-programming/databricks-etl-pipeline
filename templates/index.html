@@ -217,6 +217,14 @@
       <p>JFK Airport vs Newark — trip volume, fares, and distance comparison.</p>
     </div>
     <div class="stats-row" id="airport-stats"></div>
+    <div style="display:flex;gap:1.25rem;margin-bottom:1rem;font-size:0.82rem;font-weight:500;color:#374151;">
+      <span style="display:flex;align-items:center;gap:0.4rem;">
+        <span style="width:13px;height:13px;background:#EA580C;border-radius:3px;display:inline-block;"></span>JFK Airport
+      </span>
+      <span style="display:flex;align-items:center;gap:0.4rem;">
+        <span style="width:13px;height:13px;background:#1D4ED8;border-radius:3px;display:inline-block;"></span>Newark
+      </span>
+    </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
       <div class="chart-card">
         <h3>Trip Count</h3>
@@ -234,6 +242,14 @@
     <div class="panel-header">
       <h2>Daily Patterns</h2>
       <p>Trips and average fare by day of week. Weekend vs weekday comparison.</p>
+    </div>
+    <div style="display:flex;gap:1.25rem;margin-bottom:1rem;font-size:0.82rem;font-weight:500;color:#374151;">
+      <span style="display:flex;align-items:center;gap:0.4rem;">
+        <span style="width:13px;height:13px;background:#1D4ED8cc;border-radius:3px;display:inline-block;"></span>Weekday
+      </span>
+      <span style="display:flex;align-items:center;gap:0.4rem;">
+        <span style="width:13px;height:13px;background:#EA580Ccc;border-radius:3px;display:inline-block;"></span>Weekend
+      </span>
     </div>
     <div class="chart-card">
       <h3>Trips by Day of Week</h3>
@@ -522,7 +538,7 @@
       data: { labels, datasets: [{ data: trips, backgroundColor: colors, borderRadius: 4 }] },
       options: {
         ...chartDefaults,
-        plugins: { tooltip: { callbacks: { label: ctx => ` ${ctx.raw.toLocaleString()} trips` } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw.toLocaleString()} trips` } } },
         scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => v.toLocaleString() } } }
       }
     });
@@ -559,7 +575,7 @@
       data: { labels, datasets: [{ data: trips, backgroundColor: bgColors, borderRadius: 4 }] },
       options: {
         ...chartDefaults,
-        plugins: { tooltip: { callbacks: { label: ctx => ` ${ctx.raw.toLocaleString()} trips` } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw.toLocaleString()} trips` } } },
         scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => v.toLocaleString() } } }
       }
     });
@@ -569,7 +585,7 @@
       data: { labels, datasets: [{ data: fares, backgroundColor: bgColors, borderRadius: 4 }] },
       options: {
         ...chartDefaults,
-        plugins: { tooltip: { callbacks: { label: ctx => ` $${ctx.raw.toFixed(2)}` } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` $${ctx.raw.toFixed(2)}` } } },
         scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => `$${v}` } } }
       }
     });
