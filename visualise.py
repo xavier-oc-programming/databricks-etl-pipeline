@@ -44,28 +44,51 @@ def plot_payment_breakdown(data: list[dict]) -> str:
     labels = [row['payment_type_label'] or 'Unknown' for row in data]
     trips = [row['trips'] for row in data]
     avg_fares = [round(row['avg_fare'], 2) for row in data]
+    total = sum(trips)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
 
     colors = [ACCENT, BLUE, '#6B7280', '#D97706', '#059669']
-    wedges, texts, autotexts = ax1.pie(
-        trips, labels=labels, autopct='%1.1f%%',
-        colors=colors[:len(labels)], startangle=90,
-        pctdistance=0.8
-    )
-    ax1.set_title('Payment Type Distribution', fontweight='bold')
 
-    ax2.bar(labels, avg_fares, color=colors[:len(labels)], alpha=0.85)
+    # Only show percentage label on slices > 2% to avoid overlap
+    def autopct_fn(pct):
+        return f'{pct:.1f}%' if pct > 2 else ''
+
+    wedges, texts, autotexts = ax1.pie(
+        trips,
+        labels=None,
+        autopct=autopct_fn,
+        colors=colors[:len(labels)],
+        startangle=90,
+        pctdistance=0.75,
+        wedgeprops={'linewidth': 1, 'edgecolor': 'white'}
+    )
+    for at in autotexts:
+        at.set_fontsize(10)
+        at.set_fontweight('bold')
+        at.set_color('white')
+
+    ax1.legend(
+        wedges, [f'{l} ({t/total*100:.1f}%)' for l, t in zip(labels, trips)],
+        loc='lower center', bbox_to_anchor=(0.5, -0.12),
+        fontsize=9, frameon=False, ncol=2
+    )
+    ax1.set_title('Payment Type Distribution', fontweight='bold', pad=12)
+
+    bars = ax2.bar(labels, avg_fares, color=colors[:len(labels)], alpha=0.88, width=0.55)
     ax2.set_xlabel('Payment Type')
     ax2.set_ylabel('Average Fare (USD)')
     ax2.set_title('Average Fare by Payment Type', fontweight='bold')
-    ax2.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f'${x:.2f}'))
-    for i, v in enumerate(avg_fares):
-        ax2.text(i, v + 0.2, f'${v:.2f}', ha='center', fontsize=9)
+    ax2.set_ylim(0, max(avg_fares) * 1.18)
+    ax2.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f'${x:.0f}'))
+    ax2.tick_params(axis='x', labelsize=9)
+    for bar, v in zip(bars, avg_fares):
+        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.25,
+                 f'${v:.2f}', ha='center', fontsize=9, fontweight='bold')
 
     fig.tight_layout()
     path = str(PLOTS_DIR / 'payment_breakdown.png')
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=150, bbox_inches='tight')
     plt.close(fig)
     return path
 
@@ -126,8 +149,14 @@ def plot_speed_by_hour(data: list[dict]) -> str:
     ax.legend()
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f'{x:.0f} mph'))
 
-    ax.axvspan(7, 9, alpha=0.08, color='red', label='AM rush')
-    ax.axvspan(16, 19, alpha=0.08, color='red', label='PM rush')
+    ax.axvspan(7, 9, alpha=0.08, color='red')
+    ax.axvspan(16, 19, alpha=0.08, color='red')
+
+    # Label the shaded zones directly on the chart
+    ax.text(8, ax.get_ylim()[1] * 0.97, 'AM Rush\n7–9am', ha='center', va='top',
+            fontsize=8, color='#dc2626', fontstyle='italic')
+    ax.text(17.5, ax.get_ylim()[1] * 0.97, 'PM Rush\n4–7pm', ha='center', va='top',
+            fontsize=8, color='#dc2626', fontstyle='italic')
 
     fig.tight_layout()
     path = str(PLOTS_DIR / 'speed_by_hour.png')

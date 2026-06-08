@@ -1,1 +1,1 @@
-[]
+[{"payment_type_label": "Credit card", "trips": 4723017, "avg_fare": 13.393275109956218, "avg_tip_pct": 25.879683979212718}, {"payment_type_label": "Cash", "trips": 1832381, "avg_fare": 12.902219434713633, "avg_tip_pct": 0.001474245113908277}, {"payment_type_label": "No charge", "trips": 21225, "avg_fare": 14.797148645465253, "avg_tip_pct": 0.02003219744028936}, {"payment_type_label": "Dispute", "trips": 8301, "avg_fare": 14.670138537525604, "avg_tip_pct": 0.026924397827174238}, {"payment_type_label": "Unknown", "trips": 1, "avg_fare": 10.0, "avg_tip_pct": 20.0}]

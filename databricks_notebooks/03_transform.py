@@ -3,7 +3,7 @@
 # MAGIC # Stage 3 — Transform
 # MAGIC Derive business metrics and enriched columns from the clean Delta table.
 # MAGIC
-# MAGIC **Pipeline:** Clean Delta → Silver Delta (enriched)
+# MAGIC **Pipeline:** Clean Delta → Silver Delta (Unity Catalog managed table)
 
 # COMMAND ----------
 
@@ -12,7 +12,8 @@
 
 # COMMAND ----------
 
-DATABRICKS_DELTA_PATH = '/tmp/nyctaxi_delta'
+CATALOG = 'workspace'
+SCHEMA = 'default'
 
 PAYMENT_TYPE_MAP = {
     1: 'Credit card', 2: 'Cash',
@@ -32,10 +33,9 @@ RATE_CODE_MAP = {
 
 # COMMAND ----------
 
-clean_path = DATABRICKS_DELTA_PATH + '/clean'
-df_clean = spark.read.format('delta').load(clean_path)
+df_clean = spark.table(f'{CATALOG}.{SCHEMA}.nyctaxi_clean')
 
-print(f"Rows in clean layer: {df_clean.count():,}")
+print(f"Rows in clean table: {df_clean.count():,}")
 
 # COMMAND ----------
 
@@ -44,12 +44,9 @@ print(f"Rows in clean layer: {df_clean.count():,}")
 
 # COMMAND ----------
 
-from pyspark.sql.functions import (
-    hour, dayofweek, col, when, create_map, lit
-)
+from pyspark.sql.functions import hour, dayofweek, col, when, create_map, lit
 from itertools import chain
 
-# Build mapping expressions from dicts
 payment_map_expr = create_map([lit(x) for x in chain(*PAYMENT_TYPE_MAP.items())])
 rate_map_expr = create_map([lit(x) for x in chain(*RATE_CODE_MAP.items())])
 
@@ -92,7 +89,7 @@ print(f"Removed (GPS errors):     {rows_before - rows_after:,}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Sample the enriched data
+# MAGIC ## Sample enriched data
 
 # COMMAND ----------
 
@@ -105,29 +102,30 @@ df_transform.select(
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Write Silver Delta table
+# MAGIC ## Write Silver Delta managed table
 
 # COMMAND ----------
 
-silver_path = DATABRICKS_DELTA_PATH + '/silver'
+df_transform.write \
+    .format('delta') \
+    .mode('overwrite') \
+    .option('overwriteSchema', 'true') \
+    .saveAsTable(f'{CATALOG}.{SCHEMA}.nyctaxi_silver')
 
-df_transform.write.format('delta').mode('overwrite').save(silver_path)
-
-print(f"Silver layer written to: {silver_path}")
+print(f"Silver table written: {CATALOG}.{SCHEMA}.nyctaxi_silver")
 
 # COMMAND ----------
 
-# Verify
-df_verify = spark.read.format('delta').load(silver_path)
-print(f"Verification — rows in Silver Delta table: {df_verify.count():,}")
+df_verify = spark.table(f'{CATALOG}.{SCHEMA}.nyctaxi_silver')
+print(f"Verification — rows in Silver table: {df_verify.count():,}")
 
 # COMMAND ----------
 
 # MAGIC %md
 # MAGIC ## Stage 3 complete
 # MAGIC
-# MAGIC - **Input:** Clean Delta at `/tmp/nyctaxi_delta/clean`
-# MAGIC - **Output:** Silver Delta at `/tmp/nyctaxi_delta/silver`
+# MAGIC - **Input:** `workspace.default.nyctaxi_clean`
+# MAGIC - **Output:** `workspace.default.nyctaxi_silver`
 # MAGIC - **Added columns:** `hour_of_day`, `day_of_week`, `is_weekend`,
 # MAGIC   `payment_type_label`, `rate_code_label`, `speed_mph`, `tip_pct`
-# MAGIC - **Next:** Run `04_aggregate.py` to compute Gold layer metrics
+# MAGIC - **Next:** Run `04_aggregate` to compute Gold layer metrics

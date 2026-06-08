@@ -44,6 +44,11 @@ challenges: >
   size but not representative of production scale. Results must be downloaded from Databricks
   and committed to the repo manually — there is no automated pipeline from Databricks to
   GitHub in the Community Edition. The API serves static pre-computed results rather than
-  live Databricks queries.
+  live Databricks queries. Databricks Free Edition disables the public DBFS root, so all
+  Delta tables must be written as Unity Catalog managed tables (saveAsTable) rather than
+  to raw DBFS paths — this is actually the correct modern approach for production Databricks
+  workspaces, but required adapting the pipeline from path-based writes to catalog-based writes.
+  The sample dataset only contains data up to December 2019 (CSV format, not Parquet),
+  requiring the pipeline to be adapted accordingly.
 
 results: TBD — populate after running the pipeline on Databricks. Include row counts at each stage, retention rate, and top 3 findings from the NYC Taxi analysis.

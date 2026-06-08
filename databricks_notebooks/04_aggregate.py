@@ -2,9 +2,9 @@
 # MAGIC %md
 # MAGIC # Stage 4 — Aggregate (Gold layer)
 # MAGIC Compute business metrics from the Silver Delta table.
-# MAGIC Write each aggregation as a Gold Delta table and export as JSON.
+# MAGIC Write each aggregation as a Gold Delta table and print JSON for export.
 # MAGIC
-# MAGIC **Pipeline:** Silver Delta → Gold Delta tables + JSON exports
+# MAGIC **Pipeline:** Silver Delta → Gold Delta tables + JSON output
 
 # COMMAND ----------
 
@@ -13,13 +13,10 @@
 
 # COMMAND ----------
 
-import os
 import json
 
-DATABRICKS_DELTA_PATH = '/tmp/nyctaxi_delta'
-DATABRICKS_RESULTS_PATH = '/tmp/nyctaxi_results'
-
-os.makedirs(DATABRICKS_RESULTS_PATH, exist_ok=True)
+CATALOG = 'workspace'
+SCHEMA = 'default'
 
 # COMMAND ----------
 
@@ -28,11 +25,12 @@ os.makedirs(DATABRICKS_RESULTS_PATH, exist_ok=True)
 
 # COMMAND ----------
 
-silver_path = DATABRICKS_DELTA_PATH + '/silver'
-df = spark.read.format('delta').load(silver_path)
+from pyspark.sql.functions import count, avg, col, percentile_approx
+
+df = spark.table(f'{CATALOG}.{SCHEMA}.nyctaxi_silver')
 
 total_rows = df.count()
-print(f"Silver layer rows: {total_rows:,}")
+print(f"Silver table rows: {total_rows:,}")
 
 # COMMAND ----------
 
@@ -40,8 +38,6 @@ print(f"Silver layer rows: {total_rows:,}")
 # MAGIC ## Aggregation 1 — Hourly demand
 
 # COMMAND ----------
-
-from pyspark.sql.functions import count, avg, col, percentile_approx
 
 hourly_demand = (
     df.groupBy('hour_of_day')
@@ -51,12 +47,12 @@ hourly_demand = (
 
 hourly_demand.show(24)
 
-hourly_demand.write.format('delta').mode('overwrite').save(DATABRICKS_DELTA_PATH + '/gold/hourly_demand')
+hourly_demand.write.format('delta').mode('overwrite').option('overwriteSchema', 'true') \
+    .saveAsTable(f'{CATALOG}.{SCHEMA}.nyctaxi_gold_hourly_demand')
 
-hourly_demand_json = [row.asDict() for row in hourly_demand.collect()]
-with open(f'{DATABRICKS_RESULTS_PATH}/hourly_demand.json', 'w') as f:
-    json.dump(hourly_demand_json, f)
-print("Saved hourly_demand.json")
+hourly_demand_data = [row.asDict() for row in hourly_demand.collect()]
+print("=== hourly_demand.json ===")
+print(json.dumps(hourly_demand_data))
 
 # COMMAND ----------
 
@@ -77,12 +73,12 @@ payment_breakdown = (
 
 payment_breakdown.show()
 
-payment_breakdown.write.format('delta').mode('overwrite').save(DATABRICKS_DELTA_PATH + '/gold/payment_breakdown')
+payment_breakdown.write.format('delta').mode('overwrite').option('overwriteSchema', 'true') \
+    .saveAsTable(f'{CATALOG}.{SCHEMA}.nyctaxi_gold_payment_breakdown')
 
-payment_breakdown_json = [row.asDict() for row in payment_breakdown.collect()]
-with open(f'{DATABRICKS_RESULTS_PATH}/payment_breakdown.json', 'w') as f:
-    json.dump(payment_breakdown_json, f)
-print("Saved payment_breakdown.json")
+payment_breakdown_data = [row.asDict() for row in payment_breakdown.collect()]
+print("=== payment_breakdown.json ===")
+print(json.dumps(payment_breakdown_data))
 
 # COMMAND ----------
 
@@ -104,12 +100,12 @@ airport_trips = (
 
 airport_trips.show()
 
-airport_trips.write.format('delta').mode('overwrite').save(DATABRICKS_DELTA_PATH + '/gold/airport_trips')
+airport_trips.write.format('delta').mode('overwrite').option('overwriteSchema', 'true') \
+    .saveAsTable(f'{CATALOG}.{SCHEMA}.nyctaxi_gold_airport_trips')
 
-airport_trips_json = [row.asDict() for row in airport_trips.collect()]
-with open(f'{DATABRICKS_RESULTS_PATH}/airport_trips.json', 'w') as f:
-    json.dump(airport_trips_json, f)
-print("Saved airport_trips.json")
+airport_trips_data = [row.asDict() for row in airport_trips.collect()]
+print("=== airport_trips.json ===")
+print(json.dumps(airport_trips_data))
 
 # COMMAND ----------
 
@@ -131,12 +127,12 @@ daily_summary = (
 
 daily_summary.show()
 
-daily_summary.write.format('delta').mode('overwrite').save(DATABRICKS_DELTA_PATH + '/gold/daily_summary')
+daily_summary.write.format('delta').mode('overwrite').option('overwriteSchema', 'true') \
+    .saveAsTable(f'{CATALOG}.{SCHEMA}.nyctaxi_gold_daily_summary')
 
-daily_summary_json = [row.asDict() for row in daily_summary.collect()]
-with open(f'{DATABRICKS_RESULTS_PATH}/daily_summary.json', 'w') as f:
-    json.dump(daily_summary_json, f)
-print("Saved daily_summary.json")
+daily_summary_data = [row.asDict() for row in daily_summary.collect()]
+print("=== daily_summary.json ===")
+print(json.dumps(daily_summary_data))
 
 # COMMAND ----------
 
@@ -154,12 +150,12 @@ top_pickup_zones = (
 
 top_pickup_zones.show(20)
 
-top_pickup_zones.write.format('delta').mode('overwrite').save(DATABRICKS_DELTA_PATH + '/gold/top_pickup_zones')
+top_pickup_zones.write.format('delta').mode('overwrite').option('overwriteSchema', 'true') \
+    .saveAsTable(f'{CATALOG}.{SCHEMA}.nyctaxi_gold_top_pickup_zones')
 
-top_pickup_zones_json = [row.asDict() for row in top_pickup_zones.collect()]
-with open(f'{DATABRICKS_RESULTS_PATH}/top_pickup_zones.json', 'w') as f:
-    json.dump(top_pickup_zones_json, f)
-print("Saved top_pickup_zones.json")
+top_pickup_zones_data = [row.asDict() for row in top_pickup_zones.collect()]
+print("=== top_pickup_zones.json ===")
+print(json.dumps(top_pickup_zones_data))
 
 # COMMAND ----------
 
@@ -179,12 +175,12 @@ speed_by_hour = (
 
 speed_by_hour.show(24)
 
-speed_by_hour.write.format('delta').mode('overwrite').save(DATABRICKS_DELTA_PATH + '/gold/speed_by_hour')
+speed_by_hour.write.format('delta').mode('overwrite').option('overwriteSchema', 'true') \
+    .saveAsTable(f'{CATALOG}.{SCHEMA}.nyctaxi_gold_speed_by_hour')
 
-speed_by_hour_json = [row.asDict() for row in speed_by_hour.collect()]
-with open(f'{DATABRICKS_RESULTS_PATH}/speed_by_hour.json', 'w') as f:
-    json.dump(speed_by_hour_json, f)
-print("Saved speed_by_hour.json")
+speed_by_hour_data = [row.asDict() for row in speed_by_hour.collect()]
+print("=== speed_by_hour.json ===")
+print(json.dumps(speed_by_hour_data))
 
 # COMMAND ----------
 
@@ -193,27 +189,22 @@ print("Saved speed_by_hour.json")
 
 # COMMAND ----------
 
-raw_count = spark.read.format('delta').load(DATABRICKS_DELTA_PATH + '/raw').count()
-clean_count = spark.read.format('delta').load(DATABRICKS_DELTA_PATH + '/clean').count()
+raw_count = spark.table(f'{CATALOG}.{SCHEMA}.nyctaxi_bronze').count()
+clean_count = spark.table(f'{CATALOG}.{SCHEMA}.nyctaxi_clean').count()
 retention_rate = round(clean_count / raw_count * 100, 1)
 
 pipeline_summary = {
-    "dataset": "NYC Yellow Taxi — January 2023",
+    "dataset": "NYC Yellow Taxi — December 2019",
     "rows_raw": raw_count,
     "rows_clean": clean_count,
     "retention_rate": retention_rate,
     "pipeline_stages": ["Bronze (raw)", "Silver (clean)", "Gold (aggregated)"],
     "delta_features_used": ["ACID transactions", "time travel", "schema enforcement", "OPTIMIZE"],
-    "platform": "Databricks Community Edition",
-    "key_findings": [
-        "TBD — populate after reviewing aggregation results"
-    ]
+    "platform": "Databricks Free Edition",
+    "key_findings": ["TBD — populate after reviewing aggregation results"]
 }
 
-with open(f'{DATABRICKS_RESULTS_PATH}/pipeline_summary.json', 'w') as f:
-    json.dump(pipeline_summary, f, indent=2)
-
-print("Pipeline summary:")
+print("=== pipeline_summary.json ===")
 print(json.dumps(pipeline_summary, indent=2))
 
 # COMMAND ----------
@@ -221,11 +212,12 @@ print(json.dumps(pipeline_summary, indent=2))
 # MAGIC %md
 # MAGIC ## Stage 4 complete
 # MAGIC
-# MAGIC Gold Delta tables written to `/tmp/nyctaxi_delta/gold/`
-# MAGIC JSON exports written to `/tmp/nyctaxi_results/`
+# MAGIC **Gold tables written to Unity Catalog:**
+# MAGIC - `workspace.default.nyctaxi_gold_hourly_demand`
+# MAGIC - `workspace.default.nyctaxi_gold_payment_breakdown`
+# MAGIC - `workspace.default.nyctaxi_gold_airport_trips`
+# MAGIC - `workspace.default.nyctaxi_gold_daily_summary`
+# MAGIC - `workspace.default.nyctaxi_gold_top_pickup_zones`
+# MAGIC - `workspace.default.nyctaxi_gold_speed_by_hour`
 # MAGIC
-# MAGIC **Next steps:**
-# MAGIC 1. Run `delta_demo.py` to demonstrate Delta Lake features
-# MAGIC 2. Download JSON files from `/tmp/nyctaxi_results/` and commit to `outputs/`
-# MAGIC 3. Run `visualise.py` locally to generate plots
-# MAGIC 4. Commit `outputs/` and `plots/` to GitHub
+# MAGIC **Next:** Copy each JSON block above into the matching file in `outputs/`

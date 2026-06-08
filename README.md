@@ -122,7 +122,7 @@ Each layer is a separate Delta table. If a downstream stage has a bug, re-run fr
 
 | Stage | Notebook | Input | Output | Key step |
 |---|---|---|---|---|
-| 1 — Ingest | `01_ingest.py` | Raw Parquet | Bronze Delta | Filter to Jan 2023 |
+| 1 — Ingest | `01_ingest.py` | Raw CSV | Bronze Delta | Read Dec 2019 (most recent in dataset) |
 | 2 — Clean | `02_clean.py` | Bronze Delta | Clean Delta | Apply distance/fare/duration bounds |
 | 3 — Transform | `03_transform.py` | Clean Delta | Silver Delta | Add hour, day, speed_mph, tip_pct |
 | 4 — Aggregate | `04_aggregate.py` | Silver Delta | Gold Delta + JSON | 6 aggregations exported |

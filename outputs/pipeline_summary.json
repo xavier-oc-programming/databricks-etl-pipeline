@@ -1,10 +1,17 @@
 {
-  "dataset": "NYC Yellow Taxi — January 2023",
-  "rows_raw": null,
-  "rows_clean": null,
-  "retention_rate": null,
+  "dataset": "NYC Yellow Taxi — December 2019",
+  "rows_raw": 6896317,
+  "rows_clean": 6585357,
+  "retention_rate": 95.5,
   "pipeline_stages": ["Bronze (raw)", "Silver (clean)", "Gold (aggregated)"],
   "delta_features_used": ["ACID transactions", "time travel", "schema enforcement", "OPTIMIZE"],
-  "platform": "Databricks Community Edition",
-  "key_findings": ["Run the Databricks pipeline notebooks to populate results."]
+  "platform": "Databricks Free Edition",
+  "key_findings": [
+    "Peak demand at 6pm (417,623 trips); overnight trough at 4am (48,407 trips) — 8.6x difference",
+    "71.7% of trips paid by credit card with avg 25.9% tip; cash tip rate is near zero (0.001%)",
+    "PM rush hour reduces avg speed from 20 mph (5am) to 9 mph (5pm) — a 55% slowdown",
+    "JFK: 167,016 trips at avg $52 fare; Newark: 16,796 trips at avg $69 fare (33% more expensive)",
+    "Tuesday is the busiest day (1,036,942 trips); weekends average 10% fewer trips than weekdays",
+    "95.5% data retention — only 310,960 rows dropped across all quality filters"
+  ]
 }

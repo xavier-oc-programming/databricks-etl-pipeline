@@ -74,7 +74,7 @@ def health():
     return HealthResponse(
         status="ok",
         results_loaded=RESULTS_LOADED,
-        dataset="NYC Yellow Taxi — January 2023",
+        dataset="NYC Yellow Taxi — December 2019",
         pipeline_stages=PIPELINE_STAGES,
     )
 
@@ -114,7 +114,7 @@ def pipeline_summary():
     if "pipeline_summary" in _results:
         return _results["pipeline_summary"]
     return {
-        "dataset": "NYC Yellow Taxi — January 2023",
+        "dataset": "NYC Yellow Taxi — December 2019",
         "rows_raw": None,
         "rows_clean": None,
         "retention_rate": None,
